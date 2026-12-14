@@ -27,15 +27,12 @@
 	const form = new ApplicationForm();
 	const draft = new DraftStore();
 
-	/**
-	 * Before opening or after closing, the server's load (step 2.8) says so up front and the form
-	 * isn't shown. Unscheduled ("TBD") dates still show the form; the server decides at submit.
-	 */
+	/** Before opening or after closing, the form isn't shown. Unscheduled dates still show it. */
 	const notOpen = $derived(data.windowState === 'before' || data.windowState === 'after');
 
 	let active = $state<SectionId>('personal');
 	let submitting = $state(false);
-	/** Banner for outcomes that keep the form on screen: captcha, duplicate, upstream (design §8). */
+	/** Banner for outcomes that keep the form on screen. */
 	let retryMessage = $state<string | null>(null);
 	/** Set once the form is done with: it is replaced by the success or closed screen. */
 	let finished = $state<'success' | 'closed' | null>(null);
@@ -56,7 +53,7 @@
 		active = id;
 	}
 
-	/** Moves focus to the first invalid field, which also scrolls it into view (step 3.6). */
+	/** Focuses the first invalid field, which also scrolls it into view. */
 	function focusField(field: ApplicationField) {
 		const el = document.querySelector<HTMLElement>(`#application [name="${field}"]`);
 		el?.focus();
@@ -70,10 +67,7 @@
 		banner?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
 	}
 
-	/**
-	 * Progressive enhancement of the form post (design §8). The browser checks run first, so a
-	 * submission with mistakes never leaves the page. Every failure keeps the applicant's answers.
-	 */
+	/** Browser checks run first, so a form with mistakes never posts. Every failure keeps the answers. */
 	const submitApplication: SubmitFunction = ({ cancel }) => {
 		retryMessage = null;
 		const firstError = form.attemptSubmit();
@@ -123,7 +117,7 @@
 		turnstile?.reset();
 	}
 
-	// Draft autosave (step 3.5): restore once in the browser, then save (debounced) on every change.
+	// Draft autosave: restore once in the browser, then save on every change
 	let restored = false;
 	$effect(() => {
 		const values = $state.snapshot(form.values);
@@ -137,8 +131,7 @@
 	});
 	$effect(() => () => draft.cancel());
 
-	// Scroll-spy for the progress menu: the section whose top is within 200px of the top of the
-	// viewport, or the last section once the page is scrolled to the bottom.
+	// Scroll-spy: the last section near the top, or Submit once scrolled to the bottom
 	$effect(() => {
 		if (finished) return;
 		let frame = 0;
@@ -170,13 +163,18 @@
 
 {#if finished === 'success'}
 	<StatusScreen
-		eyebrow="Application received"
 		title="Thanks for applying"
-		lead="Keep an eye on your student email. Best of luck!"
-	/>
+		centered
+		lead="We’ve got your application. Keep an eye on your student email. Best of luck!"
+	>
+		<ol class="next-steps" aria-label="What happens next">
+			<li><span>Group interview</span>{recruitment.interviews.group.join(' and ')}</li>
+			<li><span>Individual interview</span>{recruitment.interviews.individual.join(' and ')}</li>
+			<li><span>Outcome by email</span>{recruitment.outcomesDate}</li>
+		</ol>
+	</StatusScreen>
 {:else if finished === 'closed' || notOpen}
 	<StatusScreen
-		eyebrow="2027 Semester 1 · Officer application"
 		title="Applications are currently closed"
 		lead={data.windowState === 'before'
 			? `They will open on ${formatMelbourne(recruitment.opensAt)}.`
@@ -186,7 +184,6 @@
 {:else}
 	<section class="hero" aria-labelledby="apply-title">
 		<div class="hero-inner">
-			<span class="eyebrow">2027 Semester 1 · Officer application</span>
 			<h1 id="apply-title">Application Form</h1>
 			<p>Join to meet cool people, you won't regret it :)</p>
 		</div>
@@ -211,7 +208,7 @@
 			aria-busy={submitting}
 			use:enhance={submitApplication}
 		>
-			<!-- Same ID on every attempt, so the server recognises a retry (design §6.4). -->
+			<!-- Same ID on every attempt, so the server recognises a retry -->
 			<input type="hidden" name={SUBMISSION_ID_FIELD} value={draft.submissionId} />
 
 			{#if retryMessage}
@@ -252,21 +249,26 @@
 		padding: clamp(56px, 7vw, 88px) var(--section-gutter) clamp(48px, 6vw, 72px);
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
+		gap: 20px;
 	}
 
 	h1 {
 		max-width: 20ch;
-		font-size: var(--text-h1-app);
-		line-height: var(--leading-tight);
+		font-family: var(--font-display);
+		font-size: clamp(2.5rem, 6vw, 4.5rem);
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: -0.04em;
 		color: #ffffff;
 		text-wrap: balance;
 	}
 
 	.hero-inner p {
 		max-width: 60ch;
+		font-size: var(--text-lg);
 		line-height: var(--leading-normal);
 		color: var(--text-on-dark-2);
+		text-wrap: balance;
 	}
 
 	.layout {
@@ -317,5 +319,27 @@
 			gap: 32px;
 			padding-top: 0;
 		}
+	}
+
+	.next-steps {
+		width: 100%;
+		max-width: 560px;
+		margin: 8px 0 0;
+		padding: 0;
+		list-style: none;
+		border-top: 1px solid var(--divider-on-dark);
+	}
+
+	.next-steps li {
+		display: flex;
+		justify-content: space-between;
+		gap: 24px;
+		padding: 16px 0;
+		border-bottom: 1px solid var(--divider-on-dark);
+		color: var(--muted-on-dark);
+	}
+
+	.next-steps span {
+		color: var(--text-on-dark);
 	}
 </style>

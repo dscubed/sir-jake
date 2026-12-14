@@ -11,7 +11,7 @@ export const HONEYPOT_FIELD = 'website';
 /** Cloudflare rejects longer tokens, so there's no point sending them. */
 const MAX_TOKEN_LENGTH = 2048;
 
-export interface TurnstileOptions {
+interface TurnstileOptions {
 	secretKey: string;
 	/** Give up on Cloudflare after this long and treat the check as failed. */
 	timeoutMs?: number;

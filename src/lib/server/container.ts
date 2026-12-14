@@ -23,13 +23,7 @@ export interface Container {
 	database?: 'production' | 'test';
 }
 
-/**
- * Builds the application service from the environment. Fails loudly on a setting that would make
- * production lose or misplace applications, rather than starting in a broken state.
- *
- * Only production writes to the real Notion database. Every other environment (local, preview)
- * uses the TEST database, so development can never touch real applications.
- */
+/** Builds the service from env. Only production uses the real Notion database. Bad settings fail at startup. */
 export function createContainer(
 	env: ServerEnv,
 	config: RecruitmentConfig,

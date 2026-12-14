@@ -2,17 +2,22 @@
 	import { landing } from '#lib/config/landing.ts';
 	import type { DisplayStatus } from '#lib/domain/window.ts';
 	import CtaLink from './CtaLink.svelte';
+	import NetworkVisualiser from './NetworkVisualiser.svelte';
 
 	let { status }: { status: DisplayStatus } = $props();
+
+	const { title, highlight, lead } = landing.hero;
+	const [before, after] = title.split(highlight);
 </script>
 
 <section class="hero" aria-labelledby="hero-title">
+	<NetworkVisualiser />
 	<div class="inner">
-		<h1 id="hero-title">{landing.hero.title}</h1>
-		<p class="lead">{landing.hero.lead}</p>
+		<h1 id="hero-title">{before}<span class="accent">{highlight}</span>{after}</h1>
+		<p class="lead">{lead}</p>
 		<div class="actions">
-			<CtaLink {status} class="pill-button light" />
-			<a class="pill-button outline" href="#teams">Explore teams</a>
+			<CtaLink {status} class="pill-button light large" />
+			<a class="pill-button outline large" href="#teams">Explore teams</a>
 		</div>
 	</div>
 </section>
@@ -21,40 +26,70 @@
 	.hero {
 		position: relative;
 		overflow: hidden;
-		background:
-			linear-gradient(180deg, rgba(20, 20, 30, 0) 0%, rgba(20, 20, 30, 0) 55%, #14141e 100%),
-			radial-gradient(
-				ellipse 80% 100% at 50% 20%,
-				#2f4685 0%,
-				#243668 35%,
-				#1a2347 65%,
-				#14141e 100%
-			);
+		min-height: calc(100svh - var(--nav-height));
+		display: flex;
+		align-items: center;
+	}
+
+	/* Dims the network behind the text so the headline stays readable. */
+	.hero::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: radial-gradient(ellipse 50% 40% at 50% 50%, rgb(20 20 30 / 0.7), transparent);
 	}
 
 	.inner {
 		position: relative;
-		max-width: 820px;
+		z-index: 1;
+		width: 100%;
+		max-width: var(--section-width);
 		margin: 0 auto;
-		padding: clamp(96px, 12vw, 152px) var(--section-gutter) clamp(112px, 13vw, 168px);
+		padding: 64px var(--section-gutter) 96px;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 24px;
+		gap: 28px;
 		text-align: center;
 	}
 
-	h1 {
-		max-width: 20ch;
-		font-size: var(--text-h1);
-		line-height: var(--leading-tight);
-		letter-spacing: -0.01em;
-		color: var(--text-on-dark);
-		text-wrap: balance;
+	.inner > * {
+		animation: rise 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
 	}
 
 	.lead {
-		max-width: 580px;
+		animation-delay: 150ms;
+	}
+
+	.actions {
+		animation-delay: 300ms;
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(24px);
+		}
+	}
+
+	h1 {
+		max-width: 13ch;
+		font-family: var(--font-display);
+		font-size: var(--text-display);
+		font-weight: 600;
+		line-height: 0.98;
+		letter-spacing: -0.04em;
+		color: #ffffff;
+		text-wrap: balance;
+	}
+
+	.accent {
+		color: var(--blue-text-dark);
+	}
+
+	.lead {
+		max-width: 46ch;
 		font-size: var(--text-lg);
 		line-height: var(--leading-normal);
 		color: var(--text-on-dark-2);
@@ -66,6 +101,6 @@
 		flex-wrap: wrap;
 		justify-content: center;
 		gap: 12px;
-		margin-top: 6px;
+		margin-top: 8px;
 	}
 </style>

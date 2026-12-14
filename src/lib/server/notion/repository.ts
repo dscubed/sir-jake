@@ -14,7 +14,7 @@ import { Client, isFullPage } from './sdk.ts';
 import { classify, defaultRetryPolicy, withRetry, type RetryPolicy } from './retry.ts';
 
 /** The data-source endpoints this repository uses need at least this API version. */
-export const NOTION_VERSION = '2025-09-03';
+const NOTION_VERSION = '2025-09-03';
 
 const PDF_TYPE = 'application/pdf';
 
@@ -22,12 +22,9 @@ const PDF_TYPE = 'application/pdf';
 export const CONFIRM_CREATE_DELAYS_MS = [500, 1000, 2000] as const;
 
 /** Notion requests that take longer than this count as timed out. */
-export const NOTION_TIMEOUT_MS = 10_000;
+const NOTION_TIMEOUT_MS = 10_000;
 
-/**
- * The SDK's own retries are turned off: this repository applies one retry policy to every call,
- * including the POST requests the SDK won't retry after a server error.
- */
+/** SDK retries are off, so one retry policy covers every call, including POSTs. */
 export function createNotionClient(token: string): Client {
 	return new Client({
 		auth: token,
@@ -37,7 +34,7 @@ export function createNotionClient(token: string): Client {
 	});
 }
 
-export interface NotionRepositoryOptions {
+interface NotionRepositoryOptions {
 	client: Client;
 	/** The Applications data source (not the database) ID. */
 	dataSourceId: string;
@@ -81,10 +78,7 @@ export class NotionApplicantRepository implements ApplicantRepository {
 			: { pageId: page.id, submissionId: undefined, submittedAt: undefined };
 	}
 
-	/**
-	 * Retrying starts a fresh upload. An upload left behind by a failed attempt is never attached
-	 * to a page, so it is harmless.
-	 */
+	/** Each retry starts a fresh upload. Unattached uploads are harmless. */
 	async uploadResume(file: ResumeFile): Promise<FileUploadId> {
 		try {
 			return await withRetry(() => this.uploadOnce(file), ['rejected', 'unknown'], this.retry);
@@ -112,11 +106,7 @@ export class NotionApplicantRepository implements ApplicantRepository {
 		return sent.id;
 	}
 
-	/**
-	 * Page creation is only retried when Notion rejected the request outright. After a timeout or
-	 * a 5xx the page may already exist, so instead of retrying, this checks for it by email and
-	 * returns it if it was created. That way a retry never creates a duplicate page.
-	 */
+	/** Retried only if Notion rejected it. After a timeout or 5xx it checks for the page instead, so no duplicates. */
 	async create(app: Application, resume: FileUploadId): Promise<PageId> {
 		try {
 			return await withRetry(
@@ -139,12 +129,7 @@ export class NotionApplicantRepository implements ApplicantRepository {
 		}
 	}
 
-	/**
-	 * Looks for a page that a failed `create` may have made. Notion's query can take a moment to
-	 * include a new page, so this checks several times and stops at the first page for the email.
-	 * It counts only if its submission ID matches this attempt's. A check that fails is skipped
-	 * rather than retried, to keep the total wait short.
-	 */
+	/** Polls for a page a failed create may have made, matching on submission ID. Failed checks are skipped. */
 	private async findCreatedPage(app: Application): Promise<PageId | undefined> {
 		for (const delay of CONFIRM_CREATE_DELAYS_MS) {
 			await this.retry.sleep(delay);

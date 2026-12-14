@@ -23,3 +23,9 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 # Playwright
 test-results
+
+# Local AI design tooling (impeccable)
+.github/agents/
+.github/hooks/
+.github/skills/
+.impeccable/

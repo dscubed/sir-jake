@@ -1,18 +1,19 @@
 <script lang="ts">
 	import { landing } from '#lib/config/landing.ts';
 
+	import { reveal } from './reveal.ts';
+
 	const { about } = landing;
 </script>
 
 <section id="about" aria-labelledby="about-title">
-	<div class="section grid">
-		<p class="words">
+	<div class="section grid" use:reveal>
+		<h2 id="about-title" class="words">
 			{#each about.words as word, i (word)}
-				<span class:white={i % 2 === 1}>{word}</span>
+				<span class:accent={i === 1}>{word}</span>
 			{/each}
-		</p>
+		</h2>
 		<div class="text">
-			<h2 id="about-title" class="eyebrow">{about.eyebrow}</h2>
 			<p class="lead">{about.lead}</p>
 			<p class="body">{about.body}</p>
 		</div>
@@ -24,24 +25,22 @@
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
 		gap: 32px 72px;
-		align-items: center;
+		align-items: end;
 	}
 
 	.words {
 		display: flex;
 		flex-direction: column;
-		gap: 2px;
-		font-size: clamp(32px, 3.6vw, 44px);
-		font-weight: 700;
-		line-height: 1.1;
-		letter-spacing: 0.01em;
-		/* Uppercased in CSS so screen readers say the words, not letters. */
-		text-transform: uppercase;
-		color: var(--blue);
+		font-family: var(--font-display);
+		font-size: var(--text-h2);
+		font-weight: 500;
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+		color: #ffffff;
 	}
 
-	.words .white {
-		color: #ffffff;
+	.words .accent {
+		color: var(--blue-text-dark);
 	}
 
 	.text {

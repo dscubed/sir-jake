@@ -20,13 +20,7 @@ function statusNow(): DisplayStatus {
 	return displayStatus(windowState(new Date(), applyWindow));
 }
 
-/**
- * The application window status, kept current in the browser.
- *
- * The landing page is prerendered, so the status baked into its HTML is the one at build time.
- * `initial` (from the layout's load) keeps hydration consistent; after mounting, the status is
- * recomputed from the browser clock and refreshed every minute, so the page flips at `opensAt`.
- */
+/** Window status, recomputed in the browser every minute since the landing page is prerendered. */
 export function liveWindowStatus(initial: () => DisplayStatus): {
 	readonly current: DisplayStatus;
 } {

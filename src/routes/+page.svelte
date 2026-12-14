@@ -24,5 +24,5 @@
 <About />
 <RolesSection />
 <Process />
-<FinalCta status={status.current} />
 <Faq />
+<FinalCta status={status.current} />

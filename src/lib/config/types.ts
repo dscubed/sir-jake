@@ -34,10 +34,7 @@ export interface RecruitmentConfig {
 	maxResumeBytes: number;
 	/** The interview options applicants choose from. */
 	interviews: {
-		/**
-		 * Group interview sessions the applicant picks from, e.g. "Wed 10 March". Must match the
-		 * Notion `Group interview availability` multi-select options exactly.
-		 */
+		/** Group interview sessions. Must match the Notion `Group interview availability` options exactly. */
 		group: readonly [string, ...string[]];
 		/** Individual interview days. Must match the `Individual interview availability` options. */
 		individual: readonly [string, ...string[]];

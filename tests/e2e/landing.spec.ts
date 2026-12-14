@@ -2,8 +2,7 @@ import { expect, test } from '@playwright/test';
 import { AFTER, DURING, seriousA11yViolations } from './helpers';
 import { recruitment } from '../../src/lib/config/recruitment';
 
-// The landing page is prerendered, so whether applications are open is worked out in the browser
-// from its own clock. Each test sets that clock.
+// Open or closed is worked out from the browser clock, so each test sets it
 
 test('while applications are open, the buttons go to the form', async ({ page }) => {
 	await page.clock.setFixedTime(new Date(DURING));
@@ -27,7 +26,7 @@ test('after applications close, there is nothing to click through to', async ({ 
 test('shows one card per team in the config', async ({ page }) => {
 	await page.goto('/');
 	for (const role of recruitment.roles) {
-		await expect(page.getByRole('heading', { name: `${role.name} Officers` })).toBeVisible();
+		await expect(page.getByRole('heading', { name: role.name })).toBeVisible();
 	}
 });
 

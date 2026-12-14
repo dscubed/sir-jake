@@ -14,12 +14,9 @@ export interface ExistingApplication {
 	submittedAt: Date | undefined;
 }
 
-/**
- * Thrown by an `ApplicantRepository` when Notion still fails after the repository's own retries.
- * Callers should treat it as a temporary failure: nothing was created, and the applicant can retry.
- */
+/** Notion still failed after retries. Nothing was created, so the applicant can retry. */
 export class UpstreamError extends Error {
-	/** Which repository call failed. Safe to log; never contains applicant data. */
+	/** Which repository call failed. Safe to log, never holds applicant data. */
 	readonly operation: 'findByEmail' | 'uploadResume' | 'create';
 
 	constructor(operation: UpstreamError['operation'], options?: { cause?: unknown }) {
@@ -31,43 +28,19 @@ export class UpstreamError extends Error {
 
 /** Where applications are stored. Implemented by the Notion repository and an in-memory fake. */
 export interface ApplicantRepository {
-	/**
-	 * The application already stored for this email, if any.
-	 * @param email Already trimmed and lowercased.
-	 * @returns `undefined` if there is none.
-	 * @throws {UpstreamError} if Notion fails after retries.
-	 */
+	/** The application stored for this normalised email, if any. Throws UpstreamError. */
 	findByEmail(email: string): Promise<ExistingApplication | undefined>;
 
-	/**
-	 * Uploads the resume so it can be attached to the page. An upload that is never attached is
-	 * simply left unused.
-	 * @returns The upload's ID, once its status is `uploaded`.
-	 * @throws {UpstreamError} if Notion fails after retries.
-	 */
+	/** Uploads the resume and returns its ID once uploaded. Throws UpstreamError. */
 	uploadResume(file: ResumeFile): Promise<FileUploadId>;
 
-	/**
-	 * Creates the applicant's page with its properties, responses and empty interview-notes
-	 * sections, with `Stage` set to Applied.
-	 *
-	 * If the request times out or Notion returns a 5xx, the repository checks whether the page was
-	 * created anyway and returns it if so, so a retry never creates a duplicate page.
-	 * @param resume An ID returned by `uploadResume`.
-	 * @returns The new page's ID.
-	 * @throws {UpstreamError} if Notion fails after retries and the page does not exist.
-	 */
+	/** Creates the applicant's page and returns its ID, never a duplicate on retry. Throws UpstreamError. */
 	create(app: Application, resume: FileUploadId): Promise<PageId>;
 }
 
 /** Bot check for a submission. */
 export interface CaptchaVerifier {
-	/**
-	 * @param token The `cf-turnstile-response` value posted by the form.
-	 * @param ip The client's IP address, passed on to the provider.
-	 * @returns `true` only if the provider confirms the token. Network and provider errors return
-	 *   `false`; this method never throws.
-	 */
+	/** True only if the provider confirms the token. Never throws. */
 	verify(token: string, ip: string): Promise<boolean>;
 }
 

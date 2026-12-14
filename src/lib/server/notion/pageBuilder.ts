@@ -57,18 +57,12 @@ export function children(app: Application, config: RecruitmentConfig): BlockObje
 	];
 }
 
-/**
- * Plain-text rich text with no formatting or links, so applicant inputs can never change how the
- * page looks. Long text is split into several objects to stay under Notion's per-object limit.
- */
+/** Unformatted rich text, so applicant input can't change the page. Split to fit Notion's per-object limit. */
 export function plainText(text: string): RichTextItemRequest[] {
 	return chunk(text, MAX_RICH_TEXT_LENGTH).map((content) => ({ type: 'text', text: { content } }));
 }
 
-/**
- * Splits text into pieces of at most `max` UTF-16 code units without breaking a character that
- * is made of two code units (such as an emoji). Empty text gives no pieces.
- */
+/** Splits text into pieces of at most `max` UTF-16 units without breaking surrogate pairs. */
 export function chunk(text: string, max: number): string[] {
 	const pieces: string[] = [];
 	let current = '';

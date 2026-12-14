@@ -1,9 +1,6 @@
 import type { ResumeFile } from '../../src/lib/domain/application';
 
-/**
- * A valid one-page PDF, padded with a trailing comment to roughly `sizeBytes` so size limits can be
- * tested without a fixture file.
- */
+/** A one-page PDF padded to about `sizeBytes`, for testing size limits. */
 export function makePdf(sizeBytes = 0): Uint8Array<ArrayBuffer> {
 	const objects = [
 		'<< /Type /Catalog /Pages 2 0 R >>',

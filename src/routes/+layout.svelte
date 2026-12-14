@@ -20,8 +20,9 @@
 	);
 
 	const home = resolve('/');
-	// Only the landing page is dark all the way down; every other page (including /apply) has a white body.
 	const isLanding = $derived(page.route.id === '/');
+	// Only the application form has a white body, every other page and any error is dark
+	const isLight = $derived(page.route.id === '/apply' && !page.error);
 
 	// Every page shows the same links to the landing page's sections.
 	const sections = [
@@ -52,13 +53,13 @@
 
 <a class="skip-link" href="#main">Skip to content</a>
 
-<SiteHeader homeHref={home} {links} {cta} />
+<SiteHeader homeHref={home} {links} {cta} overlay={!isLight} />
 
-<main id="main" tabindex="-1" class:light={!isLanding}>
+<main id="main" tabindex="-1" class:light={isLight}>
 	{@render children()}
 </main>
 
-<SiteFooter variant={isLanding ? 'dark' : 'navy'} />
+<SiteFooter variant={isLight ? 'navy' : 'dark'} privacyHref={resolve('/privacy')} />
 
 <style>
 	:global(body) {
@@ -85,7 +86,6 @@
 
 	main {
 		flex: 1;
-		background: var(--bg-dark);
 		color: var(--text-on-dark);
 	}
 

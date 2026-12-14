@@ -1,5 +1,5 @@
 <script lang="ts">
-	import logoWhite from '#lib/assets/brand/logo-white.png';
+	import logoWhite from '#lib/assets/brand/full-logo-white.png';
 	import discordIcon from '#lib/assets/brand/discord.png';
 	import { site } from '#lib/config/site.ts';
 	import type { NavCta, NavLink } from './nav.ts';
@@ -11,36 +11,51 @@
 		links: NavLink[];
 		/** The pill button on the right. */
 		cta: NavCta;
+		/** Transparent, so the page's background shows through on dark pages. */
+		overlay?: boolean;
 	}
 
-	let { homeHref, links, cta }: Props = $props();
+	let { homeHref, links, cta, overlay = false }: Props = $props();
+
+	// Scrolling down hides everything but the logo and the pill, scrolling up shows it again
+	let collapsed = $state(false);
+	$effect(() => {
+		let last = scrollY;
+		const onScroll = () => {
+			const y = scrollY;
+			if (Math.abs(y - last) < 8) return;
+			collapsed = y > last && y > 80;
+			last = y;
+		};
+		addEventListener('scroll', onScroll, { passive: true });
+		return () => removeEventListener('scroll', onScroll);
+	});
 </script>
 
-<!--
-	eslint-disable svelte/no-navigation-without-resolve --
-	Internal hrefs arrive already built with resolve() in +layout.svelte; the rest are external URLs.
--->
-<header class="site-header">
+<!-- eslint-disable svelte/no-navigation-without-resolve -- internal hrefs are resolved in +layout.svelte -->
+<header class="site-header" class:overlay>
 	<div class="bar">
 		<a class="brand" href={homeHref}>
-			<img src={logoWhite} alt="{site.name} home" width="26" height="30" />
+			<img src={logoWhite} alt="{site.name} home" width="126" height="36" />
 		</a>
 		<nav aria-label="Main">
-			<a
-				class="icon-link"
-				href={site.discordUrl}
-				target="_blank"
-				rel="noopener noreferrer"
-				aria-label="{site.name} Discord (opens in a new tab)"
-			>
-				<img src={discordIcon} alt="" width="20" height="16" />
-			</a>
-			<span class="divider" aria-hidden="true"></span>
-			<ul class="links">
-				{#each links as link (link.href)}
-					<li><a href={link.href}>{link.label}</a></li>
-				{/each}
-			</ul>
+			<div class="extra" class:collapsed>
+				<a
+					class="icon-link"
+					href={site.discordUrl}
+					target="_blank"
+					rel="noopener noreferrer"
+					aria-label="{site.name} Discord (opens in a new tab)"
+				>
+					<img src={discordIcon} alt="" width="20" height="16" />
+				</a>
+				<span class="divider" aria-hidden="true"></span>
+				<ul class="links">
+					{#each links as link (link.href)}
+						<li><a href={link.href}>{link.label}</a></li>
+					{/each}
+				</ul>
+			</div>
 			{#if cta.href}
 				<a
 					class="pill"
@@ -68,6 +83,32 @@
 		border-bottom: 1px solid var(--divider-on-dark-faint);
 	}
 
+	.site-header.overlay {
+		background: transparent;
+		border-bottom-color: transparent;
+	}
+
+	.extra {
+		display: flex;
+		align-items: center;
+		gap: 22px;
+		transition:
+			opacity var(--duration-base) var(--ease-out),
+			transform var(--duration-base) var(--ease-out);
+	}
+
+	/* visibility waits for the fade, then takes the hidden links out of the tab order. */
+	.extra.collapsed {
+		opacity: 0;
+		transform: translateY(-6px);
+		visibility: hidden;
+		pointer-events: none;
+		transition:
+			opacity var(--duration-base) var(--ease-out),
+			transform var(--duration-base) var(--ease-out),
+			visibility 0s var(--duration-base);
+	}
+
 	.bar {
 		max-width: var(--nav-width);
 		height: var(--nav-height);
@@ -86,7 +127,7 @@
 	}
 
 	.brand img {
-		height: 30px;
+		height: 36px;
 		width: auto;
 	}
 

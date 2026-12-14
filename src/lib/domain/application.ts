@@ -27,7 +27,7 @@ export interface ResumeFile {
 	bytes: Uint8Array;
 }
 
-export interface Responses {
+interface Responses {
 	general: string;
 	/** Answer to the first-preference role's question. */
 	firstPreference: string;
@@ -58,9 +58,7 @@ export interface Application {
 	submittedAt: Date;
 }
 
-/**
- * The outcome of one submission
- */
+/** The outcome of one submission. */
 export type SubmitResult =
 	| { ok: true; pageId: string; submittedAt: Date }
 	/** Outside the application window. */
@@ -74,3 +72,9 @@ export type SubmitResult =
 	| { ok: false; reason: 'upstream' };
 
 export type SubmitFailureReason = Extract<SubmitResult, { ok: false }>['reason'];
+
+/** What the `/apply` form action sends back to the browser. */
+export type ApplyActionData =
+	| { ok: true; submittedAt: string }
+	| { ok: false; reason: Exclude<SubmitFailureReason, 'invalid'> }
+	| { ok: false; reason: 'invalid'; fieldErrors: FieldErrors };

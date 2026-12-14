@@ -8,8 +8,7 @@ const env = {
 	PUBLIC_TURNSTILE_SITE_KEY: '1x00000000000000000000AA'
 };
 
-// `pnpm test:e2e` builds first, then two servers preview that build: one inside the application
-// window and one after it closes (CLOSED_URL in the helpers).
+// Two previews of one build: one inside the application window, one after it closes (CLOSED_URL)
 export default defineConfig({
 	testDir: 'tests/e2e',
 	testMatch: '**/*.spec.ts',

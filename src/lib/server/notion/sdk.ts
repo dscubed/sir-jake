@@ -1,5 +1,4 @@
-// The Notion SDK is published as CommonJS. Vite's dev server can't take named imports from it, so
-// import the whole module once here and re-export what the rest of the code uses.
+// The SDK is CommonJS and Vite dev can't take named imports from it, so re-export from one place
 import notion from '@notionhq/client';
 
 export const { Client, APIErrorCode, RequestTimeoutError, isFullPage, isHTTPResponseError } =

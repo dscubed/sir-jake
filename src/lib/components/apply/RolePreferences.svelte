@@ -8,7 +8,7 @@
 	let { form }: { form: ApplicationForm } = $props();
 
 	const roles = recruitment.roles.map((r) => ({ value: r.id, label: r.name }));
-	// The second list hides the team chosen first, so the same team can't be picked twice (FR3).
+	// The second list hides the role chosen first
 	const secondRoles = $derived(roles.filter((r) => r.value !== form.values.firstPreference));
 </script>
 

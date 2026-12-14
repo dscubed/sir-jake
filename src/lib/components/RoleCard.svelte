@@ -1,39 +1,50 @@
 <script lang="ts">
 	import type { Role } from '#lib/config/types.ts';
+	import { reveal } from './landing/reveal.ts';
 
 	let { role }: { role: Role } = $props();
 </script>
 
-<article class="role">
-	<h3>{role.name} Officers</h3>
-	<p class="description">{role.description}</p>
-	<details>
-		<summary>What we’re looking for</summary>
-		<div class="details">
-			<p class="intro">{role.lookingFor.intro}</p>
-			<ul>
-				{#each role.lookingFor.points as point (point)}
-					<li>{point}</li>
-				{/each}
-			</ul>
-		</div>
-	</details>
+<article class="role" use:reveal>
+	<h3>{role.name}</h3>
+	<div class="body">
+		<p class="description">{role.description}</p>
+		<details>
+			<summary>What we’re looking for</summary>
+			<div class="details">
+				<p class="intro">{role.lookingFor.intro}</p>
+				<ul>
+					{#each role.lookingFor.points as point (point)}
+						<li>{point}</li>
+					{/each}
+				</ul>
+			</div>
+		</details>
+	</div>
 </article>
 
 <style>
 	.role {
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
-		padding-top: 24px;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+		gap: 12px 72px;
+		padding: 32px 0;
 		border-top: 1px solid var(--divider-on-dark);
 	}
 
 	h3 {
-		font-size: var(--text-xl);
+		font-family: var(--font-display);
+		font-size: clamp(1.75rem, 3vw, 2.25rem);
 		font-weight: 500;
-		line-height: 1.3;
+		line-height: 1.1;
+		letter-spacing: -0.025em;
 		color: #ffffff;
+	}
+
+	.body {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
 	}
 
 	p,
@@ -42,6 +53,23 @@
 		line-height: var(--leading-relaxed);
 		color: var(--text-on-dark-2);
 		text-wrap: pretty;
+	}
+
+	/* Animates where ::details-content is supported, instant elsewhere */
+	details {
+		interpolate-size: allow-keywords;
+	}
+
+	details::details-content {
+		block-size: 0;
+		overflow: hidden;
+		transition:
+			block-size 350ms var(--ease-out),
+			content-visibility 350ms allow-discrete;
+	}
+
+	details[open]::details-content {
+		block-size: auto;
 	}
 
 	summary {
