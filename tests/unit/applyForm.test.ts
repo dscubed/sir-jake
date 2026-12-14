@@ -72,7 +72,7 @@ describe('validateForm', () => {
 
 	it('rejects the same team twice', () => {
 		expect(validateForm(filled({ secondPreference: 'events' }), pdf()).secondPreference).toBe(
-			'Choose two different teams'
+			'Choose two different roles'
 		);
 	});
 
