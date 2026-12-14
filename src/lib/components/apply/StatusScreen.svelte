@@ -1,75 +1,97 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 
-	/** Full-page result screen: shown after a submission, or instead of the form when applications are closed. */
+	/** Full-page result screen: after a submission, instead of the form when applications are closed, and for errors. */
 	interface Props {
-		eyebrow: string;
 		title: string;
 		lead: string;
 		/** Move focus to the heading. Only after a submission, never on a plain page load. */
 		focus?: boolean;
+		/** Extra content between the lead and the button. */
+		children?: Snippet;
+		centered?: boolean;
 	}
 
-	let { eyebrow, title, lead, focus = true }: Props = $props();
+	let { title, lead, focus = true, children, centered = false }: Props = $props();
 
 	let heading: HTMLHeadingElement | undefined = $state();
 
-	// Move focus to the heading so screen-reader users hear the result straight away.
-	// The page has already scrolled to the top, so focusing mustn't scroll it again.
+	// Focus the heading so screen readers announce the result, without scrolling again
 	$effect(() => {
 		if (focus) heading?.focus({ preventScroll: true });
 	});
 </script>
 
 <section class="status-screen" aria-labelledby="status-title">
-	<div class="inner">
-		<span class="eyebrow">{eyebrow}</span>
+	<div class="inner" class:centered>
 		<h1 id="status-title" bind:this={heading} tabindex="-1">{title}</h1>
 		<p class="lead">{lead}</p>
-		<a class="pill-button light" href={resolve('/')}>Back to recruitment</a>
+		{@render children?.()}
+		<a class="pill-button light large" href={resolve('/')}>Back to recruitment</a>
 	</div>
 </section>
 
 <style>
-	/* The gradient fades into the page's dark colour, so the space below it matches. */
+	/* Result screens use the dark background, not the white /apply one */
 	:global(main.light):has(.status-screen) {
-		background: var(--bg-dark);
+		background: transparent;
 	}
 
-	/* The footer is navy under the white form; here it continues the dark background instead. */
 	:global(body):has(.status-screen) :global(.site-footer.navy) {
-		background: var(--bg-dark);
+		background: transparent;
+		border-top: 1px solid var(--divider-on-dark-faint);
 	}
 
-	/* Same gradient as the landing page hero. */
 	.status-screen {
-		background:
-			linear-gradient(180deg, rgba(20, 20, 30, 0) 0%, rgba(20, 20, 30, 0) 55%, #14141e 100%),
-			radial-gradient(
-				ellipse 80% 100% at 50% 20%,
-				#2f4685 0%,
-				#243668 35%,
-				#1a2347 65%,
-				#14141e 100%
-			);
+		min-height: calc(80svh - var(--nav-height));
+		display: flex;
+		align-items: center;
 	}
 
 	.inner {
-		max-width: 820px;
+		width: 100%;
+		max-width: var(--section-width);
 		margin: 0 auto;
-		padding: clamp(96px, 12vw, 152px) var(--section-gutter) clamp(112px, 13vw, 168px);
+		padding: 96px var(--section-gutter);
 		display: flex;
 		flex-direction: column;
+		align-items: flex-start;
+		gap: 24px;
+	}
+
+	.inner.centered {
 		align-items: center;
-		gap: 20px;
 		text-align: center;
 	}
 
+	.inner > :global(*) {
+		animation: rise 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+	}
+
+	.inner > :global(:nth-child(2)) {
+		animation-delay: 150ms;
+	}
+
+	.inner > :global(:nth-child(n + 3)) {
+		animation-delay: 300ms;
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(24px);
+		}
+	}
+
 	h1 {
-		font-size: var(--text-h1);
-		line-height: var(--leading-tight);
-		letter-spacing: -0.01em;
-		color: var(--text-on-dark);
+		max-width: 16ch;
+		font-family: var(--font-display);
+		font-size: clamp(2.5rem, 6vw, 4.5rem);
+		font-weight: 600;
+		line-height: 1;
+		letter-spacing: -0.04em;
+		color: #ffffff;
 		text-wrap: balance;
 	}
 
@@ -78,13 +100,14 @@
 	}
 
 	.lead {
-		max-width: 520px;
+		max-width: 46ch;
 		font-size: var(--text-lg);
 		line-height: var(--leading-normal);
 		color: var(--text-on-dark-2);
+		text-wrap: pretty;
 	}
 
 	.pill-button {
-		margin-top: 10px;
+		margin-top: 8px;
 	}
 </style>
