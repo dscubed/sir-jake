@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { subteamName, teamsOf } from '../../src/lib/config/landing';
 import { recruitment } from '../../src/lib/config/recruitment';
 import { configProblems } from '../../src/lib/config/validate';
 import { applicationWindow } from '../../src/lib/domain/window';
@@ -51,5 +52,26 @@ describe('configProblems', () => {
 
 	it('accepts two distinct roles', () => {
 		expect(configProblems(withRoles([role('a', 'A'), role('b', 'B')]))).toEqual([]);
+	});
+
+	it('rejects a subteam not named after its team', () => {
+		const it = { ...role('it', 'IT'), team: 'Products' };
+		expect(configProblems(withRoles([it, role('b', 'B')]))).toEqual([
+			'Role it must be named "Products: …"'
+		]);
+	});
+});
+
+describe('teamsOf', () => {
+	it('groups subteams into one card and keeps config order', () => {
+		const it = { ...role('it', 'Products: IT'), team: 'Products' };
+		const c3 = { ...role('c3', 'Products: Connect3'), team: 'Products' };
+		const teams = teamsOf([role('a', 'A'), it, role('b', 'B'), c3]);
+		expect(teams.map((t) => [t.name, t.roles.map((r) => r.id)])).toEqual([
+			['A', ['a']],
+			['Products', ['it', 'c3']],
+			['B', ['b']]
+		]);
+		expect(subteamName(c3)).toBe('Connect3');
 	});
 });

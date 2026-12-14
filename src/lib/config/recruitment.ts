@@ -8,9 +8,17 @@ function role(
 	name: string,
 	description: string,
 	lookingFor: Role['lookingFor'],
-	question: string
+	question: string,
+	extra: Pick<Role, 'team' | 'link'> = {}
 ): Role {
-	return { id, name, description, lookingFor, question: { id: `${id}_q`, label: question } };
+	return {
+		id,
+		name,
+		description,
+		lookingFor,
+		question: { id: `${id}_q`, label: question },
+		...extra
+	};
 }
 
 export const recruitment = {
@@ -126,9 +134,9 @@ export const recruitment = {
 			'Outline a 1-hour workshop you could run for first-year data science students.'
 		),
 		role(
-			'products',
-			'Products',
-			'Build and improve the tech behind DSCubed, from our website to the Visualiser and student projects.',
+			'products_it',
+			'Products: IT',
+			"Build and maintain DSCubed's internal tools, from Discord meeting bots to this website.",
 			{
 				intro: WHO,
 				points: [
@@ -137,7 +145,23 @@ export const recruitment = {
 					'Work well in a team and communicate their progress clearly.'
 				]
 			},
-			'Tell us about something you have built. What would you do differently next time?'
+			'Tell us about something you have built. What would you do differently next time?',
+			{ team: 'Products' }
+		),
+		role(
+			'products_connect3',
+			'Products: Connect3',
+			"Build Connect3, DSCubed's own product.",
+			{
+				intro: WHO,
+				points: [
+					'Have programming experience, through coursework or personal projects.',
+					'Care about the people using what they build.',
+					'Are keen to ship features to real users.'
+				]
+			},
+			"What's one thing you'd add to or change about Connect3, and why?",
+			{ team: 'Products', link: { label: 'Connect3 website', href: 'https://connect3.app/' } }
 		)
 	]
 } satisfies RecruitmentConfig;

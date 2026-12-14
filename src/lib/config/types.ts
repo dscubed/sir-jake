@@ -20,6 +20,10 @@ export interface Role {
 	};
 	/** Exactly one question per role, asked whichever rank the role is given. */
 	question: Question;
+	/** Groups subteams into one landing card. The name must start with "<team>: ". */
+	team?: string;
+	/** Shown under the description on the landing page. */
+	link?: { label: string; href: string };
 }
 
 export interface RecruitmentConfig {

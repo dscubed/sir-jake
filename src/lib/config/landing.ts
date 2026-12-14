@@ -1,3 +1,5 @@
+import type { Role } from './types.ts';
+
 export const landing = {
 	hero: {
 		title: 'Join the largest data science student society in Australia',
@@ -73,3 +75,17 @@ const numberWords = [
 export function countInWords(n: number): string {
 	return numberWords[n] ?? String(n);
 }
+
+/** Roles grouped into landing cards, in config order. Roles with the same `team` share a card. */
+export function teamsOf(roles: readonly Role[]): { name: string; roles: Role[] }[] {
+	const teams = new Map<string, Role[]>();
+	for (const role of roles) {
+		const name = role.team ?? role.name;
+		teams.set(name, [...(teams.get(name) ?? []), role]);
+	}
+	return [...teams].map(([name, roles]) => ({ name, roles }));
+}
+
+/** "IT" for "Products: IT". */
+export const subteamName = (role: Role) =>
+	role.team ? role.name.slice(role.team.length + 2) : role.name;
