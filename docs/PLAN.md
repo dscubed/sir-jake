@@ -333,7 +333,7 @@ All form components read roles, questions, the word limit and interview dates fr
 ### 3.6 Submission states and messages (Dev B)
 
 - **Depends on:** 2.8, 3.2.
-- **Files:** `src/routes/apply/+page.svelte`, `src/lib/components/apply/SubmitStatus.svelte`.
+- **Files:** `src/routes/apply/+page.svelte`, `src/lib/components/apply/StatusScreen.svelte`.
 - **Do:** use `use:enhance`. While a submission is in progress, disable Submit and show "Submitting…". Map each outcome to the UI behaviour in design §8:
   - success screen showing the submission time
   - duplicate message
