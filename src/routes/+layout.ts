@@ -1,10 +1,11 @@
 import { dev } from '$app/env';
-import { injectAnalytics } from '@vercel/analytics/sveltekit';
+import { inject } from '@vercel/analytics';
 import { recruitment } from '#lib/config/recruitment.ts';
 import { applicationWindow, displayStatus, windowState } from '#lib/domain/window.ts';
 import type { LayoutLoad } from './$types';
 
-injectAnalytics({ mode: dev ? 'development' : 'production' });
+// The /sveltekit helper uses $app/stores, which SvelteKit 3 removed, so use the plain script
+inject({ mode: dev ? 'development' : 'production', framework: 'sveltekit' });
 
 const applyWindow = applicationWindow(recruitment);
 
