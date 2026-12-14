@@ -10,6 +10,12 @@ export function configProblems(config: RecruitmentConfig): string[] {
 	for (const id of duplicates(ids)) problems.push(`Duplicate role id: ${id}`);
 	for (const name of duplicates(names)) problems.push(`Duplicate role name: ${name}`);
 
+	for (const r of config.roles) {
+		if (r.team && !r.name.startsWith(`${r.team}: `)) {
+			problems.push(`Role ${r.id} must be named "${r.team}: …"`);
+		}
+	}
+
 	return problems;
 }
 

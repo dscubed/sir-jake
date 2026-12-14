@@ -1,25 +1,39 @@
 <script lang="ts">
+	import { subteamName } from '#lib/config/landing.ts';
 	import type { Role } from '#lib/config/types.ts';
 	import { reveal } from './landing/reveal.ts';
 
-	let { role }: { role: Role } = $props();
+	let { name, roles }: { name: string; roles: Role[] } = $props();
 </script>
 
 <article class="role" use:reveal>
-	<h3>{role.name}</h3>
-	<div class="body">
-		<p class="description">{role.description}</p>
-		<details>
-			<summary>What we’re looking for</summary>
-			<div class="details">
-				<p class="intro">{role.lookingFor.intro}</p>
-				<ul>
-					{#each role.lookingFor.points as point (point)}
-						<li>{point}</li>
-					{/each}
-				</ul>
+	<h3>{name}</h3>
+	<div class="subteams">
+		{#each roles as role (role.id)}
+			<div class="body">
+				{#if role.team}<h4>{subteamName(role)}</h4>{/if}
+				<p class="description">{role.description}</p>
+				{#if role.link}
+					<p>
+						For more info, see the
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
+						<a href={role.link.href} target="_blank" rel="noopener noreferrer">{role.link.label}</a
+						>.
+					</p>
+				{/if}
+				<details>
+					<summary>What we’re looking for</summary>
+					<div class="details">
+						<p class="intro">{role.lookingFor.intro}</p>
+						<ul>
+							{#each role.lookingFor.points as point (point)}
+								<li>{point}</li>
+							{/each}
+						</ul>
+					</div>
+				</details>
 			</div>
-		</details>
+		{/each}
 	</div>
 </article>
 
@@ -45,6 +59,28 @@
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
+	}
+
+	.subteams {
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+	}
+
+	h4 {
+		margin: 0;
+		font-family: var(--font-display);
+		line-height: 1.2;
+		font-size: var(--text-xl);
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		color: #ffffff;
+	}
+
+	a {
+		color: #ffffff;
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	p,
