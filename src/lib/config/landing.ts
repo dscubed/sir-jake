@@ -1,21 +1,19 @@
 export const landing = {
 	hero: {
 		title: 'Join the largest data science student society in Australia',
+		/** The part of the title set in the accent colour. */
+		highlight: 'data science',
 		lead: 'Gain valuable experiences, meet life-long friends, and make the most out of your time at uni.'
 	},
 	about: {
-		eyebrow: 'About DSCubed',
 		words: ['Learn.', 'Connect.', 'Belong.'],
 		lead: 'DSCubed supports data science students to grow into world-class data scientists, representing students from every data science related course at the University of Melbourne.',
 		body: 'As an officer, you’ll help run the socials, workshops, industry nights and study groups that make that happen.'
 	},
 	teams: {
-		eyebrow: 'Our teams',
-		title: 'They’re hiring!',
-		body: 'Learn more about them here.'
+		title: '{count} teams are hiring'
 	},
 	process: {
-		eyebrow: 'How it works',
 		title: 'Our recruitment process',
 		application: 'Choose two preferred teams, answer a few short questions and upload your resume.',
 		group:
@@ -25,8 +23,7 @@ export const landing = {
 		offer: 'Successful applicants will hear back by email and join onboarding.'
 	},
 	faq: {
-		eyebrow: 'FAQ',
-		title: 'Find the answer to your questions!',
+		title: 'Frequently asked questions',
 		items: [
 			{
 				q: 'Do I need committee experience?',
@@ -72,7 +69,7 @@ const numberWords = [
 	'Ten'
 ];
 
-/** "Six" for 6; digits above ten. */
+/** "Six" for 6, digits above ten. */
 export function countInWords(n: number): string {
 	return numberWords[n] ?? String(n);
 }

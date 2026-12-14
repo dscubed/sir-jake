@@ -2,56 +2,72 @@
 	import { landing } from '#lib/config/landing.ts';
 	import type { DisplayStatus } from '#lib/domain/window.ts';
 	import CtaLink from './CtaLink.svelte';
+	import { reveal } from './reveal.ts';
 
 	let { status }: { status: DisplayStatus } = $props();
 
 	const copy = landing.cta.open;
+
+	// Header, this section and the footer fill exactly one screen
+	let footerHeight = $state(109);
+	$effect(() => {
+		const footer = document.querySelector('.site-footer');
+		if (!footer) return;
+		const observer = new ResizeObserver(
+			([entry]) => (footerHeight = entry.borderBoxSize[0].blockSize)
+		);
+		observer.observe(footer);
+		return () => observer.disconnect();
+	});
 </script>
 
-<section class="final" aria-labelledby="final-title">
-	<div class="inner">
-		<h2 id="final-title" class="section-title">{copy.title}</h2>
+<section class="final" aria-labelledby="final-title" style:--footer-height="{footerHeight}px">
+	<div class="inner" use:reveal>
+		<h2 id="final-title">{copy.title}</h2>
 		<p>{copy.body}</p>
 		<!-- Outside the application window this is the greyed-out "Applications closed" label. -->
-		<CtaLink {status} class="pill-button light" />
+		<CtaLink {status} class="pill-button light large" />
 	</div>
 </section>
 
 <style>
 	.final {
-		background:
-			linear-gradient(
-				180deg,
-				#14141e 0%,
-				rgba(20, 20, 30, 0) 30%,
-				rgba(20, 20, 30, 0) 60%,
-				#14141e 100%
-			),
-			radial-gradient(
-				ellipse 70% 80% at 50% 50%,
-				#2f4685 0%,
-				#243668 35%,
-				#1a2347 65%,
-				#14141e 100%
-			);
+		min-height: calc(100svh - var(--nav-height) - var(--footer-height));
+		display: flex;
+		align-items: center;
+		border-top: 1px solid var(--divider-on-dark-faint);
 	}
 
 	.inner {
-		max-width: 720px;
+		width: 100%;
+		max-width: 900px;
 		margin: 0 auto;
-		padding: var(--section-padding) var(--section-gutter);
+		padding: 96px var(--section-gutter);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 18px;
+		gap: 24px;
 		text-align: center;
 	}
 
+	h2 {
+		max-width: 14ch;
+		font-family: var(--font-display);
+		font-size: var(--text-display);
+		font-weight: 600;
+		line-height: 0.98;
+		letter-spacing: -0.04em;
+		color: #ffffff;
+		text-wrap: balance;
+	}
+
 	p {
+		max-width: 46ch;
+		font-size: var(--text-lg);
 		color: var(--text-on-dark-2);
 	}
 
 	.inner :global(.pill-button) {
-		margin-top: 6px;
+		margin-top: 8px;
 	}
 </style>

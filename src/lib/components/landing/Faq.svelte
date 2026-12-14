@@ -2,18 +2,16 @@
 	import { landing } from '#lib/config/landing.ts';
 	import { site } from '#lib/config/site.ts';
 
+	import { reveal } from './reveal.ts';
+
 	const { faq } = landing;
 </script>
 
-<!--
-	Native <details name="…"> gives a one-open-at-a-time accordion that works before JavaScript
-	loads (the page is prerendered) and is keyboard and screen-reader accessible for free.
--->
+<!-- Native <details name> gives an accessible one-open accordion that works before JS loads -->
 <!-- eslint-disable svelte/no-navigation-without-resolve -- the only link is the external Discord invite. -->
 <section id="faq" aria-labelledby="faq-title">
-	<div class="section grid">
+	<div class="section grid" use:reveal>
 		<div class="intro">
-			<span class="eyebrow">{faq.eyebrow}</span>
 			<h2 id="faq-title" class="section-title">{faq.title}</h2>
 			<p>
 				Still unsure? Ask us on
@@ -71,6 +69,23 @@
 
 	details {
 		border-bottom: 1px solid var(--divider-on-dark);
+	}
+
+	/* Animates where ::details-content is supported, instant elsewhere */
+	details {
+		interpolate-size: allow-keywords;
+	}
+
+	details::details-content {
+		block-size: 0;
+		overflow: hidden;
+		transition:
+			block-size 350ms var(--ease-out),
+			content-visibility 350ms allow-discrete;
+	}
+
+	details[open]::details-content {
+		block-size: auto;
 	}
 
 	summary {

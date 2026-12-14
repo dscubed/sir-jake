@@ -4,7 +4,7 @@
 	import type { DisplayStatus } from '#lib/domain/window.ts';
 
 	interface Props {
-		/** Open links to the form; otherwise it's a plain "Applications closed" label. */
+		/** Links to the form when open, otherwise a plain "Applications closed" label. */
 		status: DisplayStatus;
 		class?: string;
 	}
@@ -16,7 +16,9 @@
 	<a class={className} href={resolve('/apply')}>{landing.cta.open.label}</a>
 {:else}
 	<!-- Drops the button variant (e.g. "light") so the label doesn't light up on hover like a link. -->
-	<span class="pill-button closed">{landing.cta.closed}</span>
+	<span class="pill-button closed" class:large={className.includes('large')}
+		>{landing.cta.closed}</span
+	>
 {/if}
 
 <style>
