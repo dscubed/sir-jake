@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { AFTER, DURING, seriousA11yViolations } from './helpers';
-import { subteamName, teamsOf } from '../../src/lib/config/landing';
+import { subteamName } from '../../src/lib/config/landing';
 import { recruitment } from '../../src/lib/config/recruitment';
 
 // Open or closed is worked out from the browser clock, so each test sets it
@@ -26,17 +26,14 @@ test('after applications close, there is nothing to click through to', async ({ 
 
 test('shows one card per team in the config', async ({ page }) => {
 	await page.goto('/');
-	for (const team of teamsOf(recruitment.roles)) {
-		await expect(page.getByRole('heading', { name: team.name, exact: true })).toBeVisible();
-		for (const role of team.roles.filter((r) => r.team)) {
-			await expect(
-				page.getByRole('heading', { name: subteamName(role), exact: true })
-			).toBeVisible();
-		}
+	for (const role of recruitment.roles) {
+		await expect(page.getByRole('heading', { name: subteamName(role), exact: true })).toBeVisible();
 	}
 });
 
 test('has no serious accessibility issues', async ({ page }) => {
+	// Reduced motion skips the scroll reveal, so every section is checked fully visible
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.clock.setFixedTime(new Date(DURING));
 	await page.goto('/');
 	expect(await seriousA11yViolations(page)).toEqual([]);

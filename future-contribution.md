@@ -25,7 +25,7 @@ Each role is one `role(...)` entry in `recruitment.ts`:
 role(
 	'events', // id: stable slug, never change it mid-round
 	'Events', // name: must match the Notion select option exactly
-	'What the team does.', // description on the landing page
+	'What the team does.', // landing page description, may contain {link}
 	{ intro: WHO, points: ['...'] }, // "What we're looking for"
 	'The question this role asks applicants.',
 	{ team: 'Products', link: { label: 'Site', href: 'https://...' } } // optional
@@ -35,8 +35,8 @@ role(
 - **Adding or removing a role** updates the landing cards, the team count and the form dropdowns on its own.
 - **The name must match Notion.** It's saved to the **First preference** and **Second preference** selects, so add or rename the option in Notion first, then deploy.
 - **Each role has exactly one question.** It's shown when an applicant picks that role.
-- **Subteams:** give roles the same `team` and name them `"<team>: <subteam>"`, e.g. `Products: IT`. They share one landing card. The config test fails if the name doesn't start with the team.
-- **`link`** adds a "For more info, see the …" line under the description.
+- **Subteams:** set `team` and name the role `"<team>: <subteam>"`, e.g. `Products: IT`. The form and Notion use the full name, and the landing card shows just `IT`. The config test fails if the name doesn't start with the team.
+- **`link`** replaces `{link}` in the description with a link, e.g. `'… see the {link}.'`. The config test fails if only one of the two is there.
 
 The general question everyone answers is `generalQuestion` in the same file.
 
