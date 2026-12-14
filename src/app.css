@@ -1,11 +1,7 @@
-/*
- * Design tokens from the design handoff (design_handoff_recruitment_site/README.md).
- * Components use the semantic tokens below, never raw hex values.
- */
+/* Design tokens. Components use the semantic tokens, never raw hex values. */
 :root {
 	/* Brand palette */
 	--bg-dark: #14141e;
-	--surface-dark: #1e2331;
 	--navy: #011132;
 	--blue: #156ee2;
 	--blue-text-dark: #7fb0f5;
@@ -22,7 +18,6 @@
 
 	/* Text and lines on white */
 	--ink: #111827;
-	--ink-2: #374151;
 	--ink-3: #4b5563;
 	--muted: #6b7280;
 	--placeholder: #9ca3af;
@@ -37,47 +32,32 @@
 	--error-text: #991b1b;
 	--success: #15803d;
 
-	/* Semantic aliases used by the form primitives (step 1.6) */
-	--color-bg: #ffffff;
-	--color-surface: var(--surface-light);
+	/* Semantic aliases used by the form primitives */
 	--color-text: var(--ink);
 	--color-text-muted: var(--muted);
-	--color-border: var(--border);
-	--color-accent: var(--blue);
-	--color-accent-hover: var(--navy);
-	--color-on-accent: #ffffff;
-	--color-danger: var(--error);
-	--color-success: var(--success);
 	--color-focus: var(--blue);
 
 	/* Spacing */
-	--space-1: 0.25rem;
 	--space-2: 0.5rem;
 	--space-3: 0.75rem;
-	--space-4: 1rem;
-	--space-5: 1.5rem;
-	--space-6: 2rem;
 	--space-7: 3rem;
-	--space-8: 4rem;
 
 	/* Radius */
 	--radius-sm: 4px;
 	--radius-md: 10px;
 	--radius-lg: 12px;
-	--radius-xl: 16px;
 	--radius-pill: 999px;
 
 	/* Type (Inter, loaded in app.html) */
 	--font-sans: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+	--font-display: 'Inter Tight', var(--font-sans);
 	--text-xs: 0.8125rem; /* 13px */
 	--text-sm: 0.875rem; /* 14px */
 	--text-base: 1rem; /* 16px */
 	--text-lg: 1.125rem; /* 18px */
 	--text-xl: 1.5rem; /* 24px */
-	--text-h1: clamp(2rem, 4vw, 3rem);
-	--text-h1-app: clamp(1.75rem, 3.6vw, 2.75rem);
-	--text-h2: clamp(1.625rem, 3vw, 2rem);
-	--leading-tight: 1.15;
+	--text-h2: clamp(2rem, 4.5vw, 3.5rem);
+	--text-display: clamp(2.75rem, 7.5vw, 5.5rem);
 	--leading-heading: 1.2;
 	--leading-normal: 1.6;
 	--leading-relaxed: 1.65;
@@ -85,13 +65,12 @@
 	/* Layout */
 	--nav-height: 57px;
 	--nav-width: 1440px;
-	--nav-gutter: clamp(20px, 5vw, 73px);
+	--nav-gutter: clamp(16px, 2.5vw, 36px);
 	--section-width: 1140px;
 	--section-gutter: clamp(20px, 5vw, 40px);
 	--section-padding: clamp(64px, 8vw, 96px);
 	--form-width: 680px;
 	--content-width: 42rem;
-	--page-width: 64rem;
 	--gutter: var(--section-gutter);
 
 	/* Motion */
@@ -177,6 +156,28 @@ textarea {
 	outline-offset: 2px;
 }
 
+/* Fixed blue/violet wash and grain behind dark pages, painted once rather than per section */
+body::before,
+body::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: -1;
+	pointer-events: none;
+}
+
+body::before {
+	background:
+		radial-gradient(75% 65% at 100% 0%, rgb(21 110 226 / 0.38), transparent 70%),
+		radial-gradient(65% 60% at 0% 100%, rgb(120 80 210 / 0.32), transparent 70%), var(--bg-dark);
+}
+
+/* Overlay blending lets the grain texture the colour without lifting the dark base to grey. */
+body::after {
+	mix-blend-mode: overlay;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
 /* Hidden visually but still read by screen readers. */
 .visually-hidden {
 	position: absolute;
@@ -205,23 +206,32 @@ textarea {
 	padding: var(--section-padding) var(--section-gutter);
 }
 
-/* Small uppercase label above a heading on dark backgrounds. */
-.eyebrow {
-	font-size: 12px;
-	font-weight: 500;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--blue-text-dark);
+/* Scroll reveal for landing sections (see reveal.ts). */
+.reveal {
+	opacity: 0;
+	transform: translateY(32px);
+	transition:
+		opacity 1s cubic-bezier(0.16, 1, 0.3, 1),
+		transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+	transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal.revealed {
+	opacity: 1;
+	transform: none;
 }
 
 .section-title {
+	font-family: var(--font-display);
 	font-size: var(--text-h2);
-	line-height: var(--leading-heading);
+	font-weight: 500;
+	line-height: 1.05;
+	letter-spacing: -0.03em;
 	color: var(--text-on-dark);
 	text-wrap: balance;
 }
 
-/* Pill buttons on dark backgrounds (44px tall). */
+/* Pill buttons on dark backgrounds, .large is the primary action */
 .pill-button {
 	height: 44px;
 	display: inline-flex;
@@ -234,6 +244,12 @@ textarea {
 	transition:
 		background-color var(--duration-fast) var(--ease-out),
 		color var(--duration-fast) var(--ease-out);
+}
+
+.pill-button.large {
+	height: 52px;
+	padding: 0 28px;
+	font-size: var(--text-base);
 }
 
 .pill-button.light {
@@ -257,7 +273,7 @@ textarea {
 	color: #ffffff;
 }
 
-/* Form fields on white (design handoff: application page). */
+/* Form fields on white */
 .field {
 	display: flex;
 	flex-direction: column;
@@ -315,7 +331,7 @@ textarea {
 	resize: vertical;
 }
 
-/* The handoff turns the border blue on focus; a soft ring keeps focus visible for keyboard users. */
+/* A soft ring keeps focus visible for keyboard users */
 .field :is(input, select, textarea):focus-visible {
 	outline: none;
 	border-color: var(--blue);
