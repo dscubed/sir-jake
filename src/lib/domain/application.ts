@@ -74,3 +74,9 @@ export type SubmitResult =
 	| { ok: false; reason: 'upstream' };
 
 export type SubmitFailureReason = Extract<SubmitResult, { ok: false }>['reason'];
+
+/** What the `/apply` form action sends back to the browser. */
+export type ApplyActionData =
+	| { ok: true; submittedAt: string }
+	| { ok: false; reason: Exclude<SubmitFailureReason, 'invalid'> }
+	| { ok: false; reason: 'invalid'; fieldErrors: FieldErrors };

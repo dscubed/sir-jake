@@ -1,19 +1,6 @@
 import type { ActionResult } from '$app/forms';
-import type {
-	ApplicationField,
-	FieldErrors,
-	SubmitFailureReason
-} from '#lib/domain/application.ts';
+import type { ApplicationField, FieldErrors } from '#lib/domain/application.ts';
 import type { FormErrors } from './fields.ts';
-
-/**
- * What the `/apply` form action returns (design §8). This mirrors `ApplyActionData` in
- * `src/lib/server/submitResponse.ts`, which the browser can't import because it's server-only.
- */
-export type ApplyActionData =
-	| { ok: true; submittedAt: string }
-	| { ok: false; reason: Exclude<SubmitFailureReason, 'invalid'> }
-	| { ok: false; reason: 'invalid'; fieldErrors: FieldErrors };
 
 /** What the page shows after a submission. */
 export type Outcome =

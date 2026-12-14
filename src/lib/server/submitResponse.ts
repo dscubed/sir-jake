@@ -1,9 +1,4 @@
-import type { FieldErrors, SubmitResult } from '#lib/domain/application.ts';
-
-export type ApplyActionData =
-	| { ok: true; submittedAt: string }
-	| { ok: false; reason: 'closed' | 'captcha' | 'duplicate' | 'upstream' }
-	| { ok: false; reason: 'invalid'; fieldErrors: FieldErrors };
+import type { ApplyActionData, SubmitResult } from '#lib/domain/application.ts';
 
 const STATUS = {
 	closed: 403,

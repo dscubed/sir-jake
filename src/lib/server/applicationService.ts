@@ -52,6 +52,8 @@ export class ApplicationService {
 	private readonly clock: Clock;
 	private readonly window: ApplicationWindow | undefined;
 	private readonly log: (entry: SubmissionLog) => void;
+	/** The last submission still running for each email, so two can't both pass the duplicate check. */
+	private readonly running = new Map<string, Promise<void>>();
 
 	constructor({ repo, captcha, clock, config, log = defaultLog }: ApplicationServiceOptions) {
 		this.repo = repo;
@@ -109,27 +111,25 @@ export class ApplicationService {
 
 			const app = toApplication(parsed.data, resume, submissionId, now);
 
-			step = 'findByEmail';
-			const existing = await this.repo.findByEmail(app.email);
-			if (existing) {
-				// The same submission ID means this applicant's earlier attempt already went through,
-				// even though they never saw it succeed. Report that success instead of a duplicate.
-				if (existing.submissionId === submissionId) {
-					alreadyCreated = true;
-					return finish({
-						ok: true,
-						pageId: existing.pageId,
-						submittedAt: existing.submittedAt ?? now
-					});
+			const result = await this.oneAtATime(app.email, async (): Promise<SubmitResult> => {
+				step = 'findByEmail';
+				const existing = await this.repo.findByEmail(app.email);
+				if (existing) {
+					// The same submission ID means this applicant's earlier attempt already went through,
+					// even though they never saw it succeed. Report that success instead of a duplicate.
+					if (existing.submissionId === submissionId) {
+						alreadyCreated = true;
+						return { ok: true, pageId: existing.pageId, submittedAt: existing.submittedAt ?? now };
+					}
+					return { ok: false, reason: 'duplicate' };
 				}
-				return finish({ ok: false, reason: 'duplicate' });
-			}
-			step = 'uploadResume';
-			const uploadId = await this.repo.uploadResume(resume);
-			step = 'create';
-			const pageId = await this.repo.create(app, uploadId);
-
-			return finish({ ok: true, pageId, submittedAt: now });
+				step = 'uploadResume';
+				const uploadId = await this.repo.uploadResume(resume);
+				step = 'create';
+				const pageId = await this.repo.create(app, uploadId);
+				return { ok: true, pageId, submittedAt: now };
+			});
+			return finish(result);
 		} catch (error) {
 			if (!(error instanceof UpstreamError)) {
 				// A bug rather than a Notion failure. Log the error type only, never its message,
@@ -139,6 +139,21 @@ export class ApplicationService {
 				);
 			}
 			return finish({ ok: false, reason: 'upstream' });
+		}
+	}
+
+	/** Runs `task` once every earlier task for the same email has finished, whether or not it failed. */
+	private async oneAtATime<T>(email: string, task: () => Promise<T>): Promise<T> {
+		const run = (this.running.get(email) ?? Promise.resolve()).then(task);
+		const done = run.then(
+			() => {},
+			() => {}
+		);
+		this.running.set(email, done);
+		try {
+			return await run;
+		} finally {
+			if (this.running.get(email) === done) this.running.delete(email);
 		}
 	}
 }

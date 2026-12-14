@@ -146,6 +146,19 @@ describe('ApplicationService.submit', () => {
 			expect(logs[1]).toMatchObject({ outcome: 'ok', alreadyCreated: true });
 		});
 
+		it('creates one page when the same draft is submitted twice at once', async () => {
+			const { service, repo } = setup();
+			const id = crypto.randomUUID();
+
+			const results = await Promise.all([
+				service.submit(validForm({ submissionId: id }), IP),
+				service.submit(validForm({ submissionId: id }), IP)
+			]);
+
+			expect(results.map((r) => r.ok)).toEqual([true, true]);
+			expect(repo.calls.filter((c) => c === 'create')).toHaveLength(1);
+		});
+
 		it('still returns duplicate for the same email with a different id', async () => {
 			const { service } = setup();
 			await service.submit(validForm({ submissionId: crypto.randomUUID() }), IP);

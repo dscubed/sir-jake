@@ -33,7 +33,7 @@ describe('recruitment config', () => {
 describe('configProblems', () => {
 	it('rejects fewer than two roles', () => {
 		expect(configProblems(withRoles([role('a', 'A')]))).toContain(
-			'There must be at least two roles (FR3).'
+			'There must be at least two roles.'
 		);
 	});
 
