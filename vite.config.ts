@@ -12,7 +12,6 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 
-			// Deployed to Vercel Hobby (design D2). See https://svelte.dev/docs/kit/adapter-vercel
 			adapter: adapter()
 		})
 	],
@@ -31,8 +30,7 @@ export default defineConfig({
 				}
 			},
 			{
-				// `pnpm test:notion`: runs against the TEST Notion database using the local .env.
-				// Not run in CI.
+				// `pnpm test:notion`: hits the TEST Notion database using .env. Not run in CI.
 				extends: './vite.config.ts',
 				test: {
 					name: 'notion',

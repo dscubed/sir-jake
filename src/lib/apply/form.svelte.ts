@@ -10,7 +10,7 @@ import {
 } from './fields.ts';
 import { sectionProgress } from './progress.ts';
 
-export interface VisibleQuestion {
+interface VisibleQuestion {
 	field: 'answerGeneral' | 'answerFirst' | 'answerSecond';
 	/** Small line above the question, e.g. "First preference: Events". */
 	kicker: string;
@@ -19,10 +19,7 @@ export interface VisibleQuestion {
 
 const roleById = (id: string) => recruitment.roles.find((r) => r.id === id);
 
-/**
- * State of the application form in the browser. Validation reuses the shared schema through
- * `fields.ts`; nothing here talks to the server.
- */
+/** Browser state of the application form. Never talks to the server. */
 export class ApplicationForm {
 	values = $state<FormValues>(emptyValues());
 	resume = $state<File | null>(null);
@@ -32,10 +29,7 @@ export class ApplicationForm {
 	/** Every current problem, whether or not it is shown yet. */
 	readonly errors: FormErrors = $derived(validateForm(this.values, this.resume));
 
-	/**
-	 * Errors the server returned (design §8 `invalid`), with the value each was about. A server
-	 * error disappears as soon as the applicant changes that field.
-	 */
+	/** Server field errors, each hidden once the applicant changes that field. */
 	serverErrors = $state<Partial<Record<ApplicationField, { message: string; value: unknown }>>>({});
 
 	/** Errors to show beside fields. The resume's type and size are flagged as soon as a file is picked. */
@@ -53,7 +47,7 @@ export class ApplicationForm {
 
 	readonly progress = $derived(sectionProgress(this.values, this.errors, this.tried));
 
-	/** The general question, plus one question per chosen role (FR4). */
+	/** The general question, plus one question per chosen role. */
 	readonly questions: VisibleQuestion[] = $derived.by(() => {
 		const list: VisibleQuestion[] = [
 			{
@@ -81,7 +75,7 @@ export class ApplicationForm {
 		return list;
 	});
 
-	/** Choosing the current second preference as the first clears the second (step 3.2). */
+	/** Choosing the current second preference as the first clears the second. */
 	setFirstPreference(id: string) {
 		this.values.firstPreference = id;
 		if (id !== '' && id === this.values.secondPreference) this.values.secondPreference = '';
@@ -106,7 +100,7 @@ export class ApplicationForm {
 		this.tried = true;
 	}
 
-	/** Fills the form from a saved draft (step 3.5). */
+	/** Fills the form from a saved draft. */
 	restore(draft: Partial<FormValues>) {
 		this.values = { ...emptyValues(), ...draft };
 		// Drop interview options that are no longer offered, in case the config changed.

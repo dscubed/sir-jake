@@ -16,7 +16,7 @@
 	let { name, kicker, label, value = $bindable(''), error, wordLimit }: Props = $props();
 
 	const id = $props.id();
-	// Same function the server uses, so the counter and the server always agree (step 3.3).
+	// Same function the server uses, so the counter always agrees
 	const words = $derived(countWords(value));
 	const over = $derived(words > wordLimit);
 	const describedBy = $derived(

@@ -43,11 +43,7 @@ const resume = z
 	})
 	.refine((f) => f.size <= maxResumeBytes, `Your resume must be ${maxResumeMb} MB or smaller`);
 
-/**
- * Validates and normalises the application form.
- * Used in the browser as well as on the server
- * so this module must not import anything server-only.
- */
+/** Validates the application form. Runs in the browser too, so never import server-only code here. */
 export const applicationSchema = z
 	.object({
 		fullName: required(100, 'Keep your name to 100 characters or fewer'),
@@ -78,7 +74,7 @@ export const applicationSchema = z
 
 export type ApplicationInput = z.output<typeof applicationSchema>;
 
-export type ParseResult =
+type ParseResult =
 	{ success: true; data: ApplicationInput } | { success: false; fieldErrors: FieldErrors };
 
 /** Fields posted as a group of checkboxes, so they can appear several times. */

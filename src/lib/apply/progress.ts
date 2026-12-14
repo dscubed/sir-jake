@@ -31,10 +31,7 @@ export interface SectionProgress {
 	tone: 'neutral' | 'success' | 'error';
 }
 
-/**
- * Progress for the side menu (design handoff). `errors` are the current problems in every
- * visible field; `tried` is true after the first submit attempt.
- */
+/** Progress for the side menu. `tried` is true after the first submit attempt. */
 export function sectionProgress(
 	values: FormValues,
 	errors: FormErrors,

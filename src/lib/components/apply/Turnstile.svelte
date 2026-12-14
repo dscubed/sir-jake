@@ -26,10 +26,7 @@
 	import { dev } from '$app/env';
 	import { PUBLIC_TURNSTILE_SITE_KEY } from '$app/env/public';
 
-	/**
-	 * Cloudflare's published test key that always passes, used in development when
-	 * PUBLIC_TURNSTILE_SITE_KEY isn't set. Previews and production set the real key (step 0.4).
-	 */
+	/** Cloudflare's always-pass test key, used in dev when PUBLIC_TURNSTILE_SITE_KEY isn't set. */
 	const TEST_SITE_KEY_PASS = '1x00000000000000000000AA';
 	const siteKey = PUBLIC_TURNSTILE_SITE_KEY || (dev ? TEST_SITE_KEY_PASS : '');
 
@@ -37,7 +34,7 @@
 	let widgetId: string | undefined;
 	let failed = $state(false);
 
-	/** A token can only be verified once, so the widget is reset after every failed submission (step 3.7). */
+	/** A token can only be verified once, so reset after every failed submission. */
 	export function reset() {
 		if (widgetId !== undefined) window.turnstile?.reset(widgetId);
 	}
@@ -72,10 +69,7 @@
 	{/if}
 </div>
 
-<!--
-	Honeypot (design D6): people never see or reach this field, but simple bots fill in every
-	input. The server rejects any submission where it isn't empty.
--->
+<!-- Honeypot: hidden from people, bots fill it in, and the server rejects it unless empty -->
 <div class="honeypot" aria-hidden="true">
 	<label>
 		Website

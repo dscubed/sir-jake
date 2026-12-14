@@ -27,7 +27,7 @@ export interface ResumeFile {
 	bytes: Uint8Array;
 }
 
-export interface Responses {
+interface Responses {
 	general: string;
 	/** Answer to the first-preference role's question. */
 	firstPreference: string;
@@ -58,9 +58,7 @@ export interface Application {
 	submittedAt: Date;
 }
 
-/**
- * The outcome of one submission
- */
+/** The outcome of one submission. */
 export type SubmitResult =
 	| { ok: true; pageId: string; submittedAt: Date }
 	/** Outside the application window. */

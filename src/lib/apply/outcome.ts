@@ -9,7 +9,7 @@ export type Outcome =
 	| { kind: 'invalid'; fieldErrors: FormErrors }
 	| { kind: 'retry'; reason: 'captcha' | 'duplicate' | 'upstream'; message: string };
 
-/** Banner copy for outcomes that keep the form on screen (design §8). */
+/** Banner copy for outcomes that keep the form on screen. */
 export const outcomeMessages = {
 	captcha:
 		'We couldn’t confirm you’re not a bot. Please complete the verification check and submit again.',
@@ -33,10 +33,7 @@ function firstMessages(fieldErrors: FieldErrors): FormErrors {
 	return errors;
 }
 
-/**
- * Turns the action's result into a UI outcome. Anything unexpected (a crash, a redirect, an
- * unknown reason) is treated as a temporary failure, so the applicant can safely try again.
- */
+/** Turns the action's result into a UI outcome. Anything unexpected counts as a retryable failure. */
 export function outcomeFromResult(result: ActionResult): Outcome {
 	if (result.type === 'success') {
 		const data = result.data as Partial<{ ok: boolean }> | undefined;

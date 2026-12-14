@@ -21,11 +21,9 @@ export interface FakeRepositoryOptions {
 	log?: (message: string) => void;
 }
 
-export type FakeRepositoryCall = 'findByEmail' | 'uploadResume' | 'create';
+type FakeRepositoryCall = 'findByEmail' | 'uploadResume' | 'create';
 
-/**
- * In-memory `ApplicantRepository` for unit tests and for running the app locally without Notion.
- */
+/** In-memory repository for tests and local runs without Notion. */
 export class FakeApplicantRepository implements ApplicantRepository {
 	/** Created applications, keyed by email. */
 	readonly applications = new Map<string, { pageId: PageId; app: Application }>();

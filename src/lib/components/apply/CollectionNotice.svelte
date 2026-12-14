@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { collectionNotice } from '#lib/config/notice.ts';
 
-	/** Shown above Submit so applicants read it before sending (step 3.10). */
+	/** Shown above Submit so applicants read it before sending. */
 	let { id = 'collection-notice' }: { id?: string } = $props();
 </script>
 

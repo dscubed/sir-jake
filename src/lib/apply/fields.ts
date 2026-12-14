@@ -1,7 +1,7 @@
 import type { ApplicationField } from '#lib/domain/application.ts';
 import { applicationSchema } from '#lib/domain/schema.ts';
 
-/** Everything the applicant types or picks, as the form posts it (design §7.5). The resume is kept separately. */
+/** Everything the applicant types or picks, as the form posts it. The resume is kept separately. */
 export interface FormValues {
 	fullName: string;
 	email: string;
@@ -17,7 +17,7 @@ export interface FormValues {
 	answerSecond: string;
 }
 
-export type ValueField = keyof FormValues;
+type ValueField = keyof FormValues;
 
 export const emptyValues = (): FormValues => ({
 	fullName: '',
@@ -36,8 +36,8 @@ export const emptyValues = (): FormValues => ({
 /** One error per field, keyed by the field's form name. */
 export type FormErrors = Partial<Record<ApplicationField, string>>;
 
-/** Specific "what to do" messages for empty fields (design handoff); other errors come from the shared schema. */
-export const requiredMessages: Record<ApplicationField, string> = {
+/** Messages for empty fields. Other errors come from the shared schema. */
+const requiredMessages: Record<ApplicationField, string> = {
 	fullName: 'Enter your full name',
 	email: 'Enter your student email',
 	degree: 'Enter your degree',
@@ -53,7 +53,7 @@ export const requiredMessages: Record<ApplicationField, string> = {
 };
 
 /** Form fields in page order, used to find the first error. */
-export const fieldOrder: readonly ApplicationField[] = [
+const fieldOrder: readonly ApplicationField[] = [
 	'fullName',
 	'email',
 	'degree',
@@ -77,10 +77,7 @@ const isEmpty = (value: FieldValue) => {
 	return value.size === 0;
 };
 
-/**
- * Checks one field with the same Zod rules the server uses (design §7.6), so the browser and
- * server never disagree. Returns the message to show, or `undefined` if the value is valid.
- */
+/** Checks one field with the server's Zod rules, so browser and server never disagree. */
 export function fieldError(field: ApplicationField, value: FieldValue): string | undefined {
 	if (isEmpty(value)) return requiredMessages[field];
 	const result = applicationSchema.shape[field].safeParse(value);
@@ -108,7 +105,7 @@ export function validateForm(values: FormValues, resume: File | null): FormError
 		values.firstPreference === values.secondPreference &&
 		!errors.secondPreference
 	) {
-		errors.secondPreference = 'Choose two different teams';
+		errors.secondPreference = 'Choose two different roles';
 	}
 	return errors;
 }

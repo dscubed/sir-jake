@@ -10,25 +10,12 @@ import type { FormValues } from './fields.ts';
 /** The applicant's own clock and time zone: it's their draft, on their device. */
 const timeFormat = new Intl.DateTimeFormat('en-AU', { hour: 'numeric', minute: '2-digit' });
 
-/**
- * Saves the applicant's answers to this browser while they type (step 3.5, NFR3).
- *
- * Every storage call is wrapped in try/catch: private browsing, full storage or blocked site data
- * must never stop someone applying. The resume is never saved, because browsers can't restore
- * a file input.
- */
+/** Autosaves answers to localStorage. Storage errors never block applying, and the resume isn't saved. */
 export class DraftStore {
 	/** When the draft was last written (ms since epoch), for "Draft saved at 3:41 pm". */
 	savedAt = $state<number | null>(null);
 
-	/**
-	 * One ID per draft, posted as the hidden `submissionId` field on every attempt and kept with the
-	 * draft, so a retry after a timeout is recognised by the server instead of rejected as a
-	 * duplicate. A new ID starts with each new draft.
-	 *
-	 * Empty until `load()` runs in the browser, so the server render and hydration agree. Without
-	 * JavaScript the field stays empty and the server assigns its own ID.
-	 */
+	/** Sent on every attempt so the server recognises a retry. Empty until load(), so SSR and hydration agree. */
 	submissionId = $state('');
 
 	#timer: ReturnType<typeof setTimeout> | undefined;

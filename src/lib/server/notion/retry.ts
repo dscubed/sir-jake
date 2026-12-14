@@ -1,13 +1,7 @@
 import { APIErrorCode, isHTTPResponseError, RequestTimeoutError } from './sdk.ts';
 
-/**
- * How a failed Notion request should be treated:
- * - `rejected`: Notion turned the request away without processing it (rate limited or overloaded).
- *   Safe to retry any request.
- * - `unknown`: a timeout, network error or 5xx. Notion may or may not have processed it.
- * - `permanent`: any other error, such as a bad token or an invalid payload. Retrying won't help.
- */
-export type FailureKind = 'rejected' | 'unknown' | 'permanent';
+/** rejected: safe to retry. unknown: timeout, network error or 5xx, may have run. permanent: retrying won't help. */
+type FailureKind = 'rejected' | 'unknown' | 'permanent';
 
 export function classify(error: unknown): FailureKind {
 	if (isHTTPResponseError(error)) {
@@ -60,10 +54,7 @@ export const defaultRetryPolicy: RetryPolicy = {
 	sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 };
 
-/**
- * Runs `attempt`, retrying failures whose kind is in `retryOn`. Throws the last error once the
- * retries run out, the error isn't retryable, or Notion asks for a longer wait than `maxDelayMs`.
- */
+/** Runs `attempt`, retrying failures in `retryOn` until retries run out or Retry-After exceeds `maxDelayMs`. */
 export async function withRetry<T>(
 	attempt: () => Promise<T>,
 	retryOn: readonly FailureKind[],

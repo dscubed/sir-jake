@@ -5,11 +5,7 @@ export interface ApplicationWindow {
 	closesAt: Date;
 }
 
-/**
- * - `unscheduled`: the dates aren't set yet (still "TBD" or not valid dates).
- * - `before`, `open`, `after`: where `now` falls relative to the window. The window includes
- *   `opensAt` and excludes `closesAt`.
- */
+/** `unscheduled` while the dates are unset. The window includes `opensAt` and excludes `closesAt`. */
 export type WindowState = 'unscheduled' | 'before' | 'open' | 'after';
 
 /** The application window from the config, or `undefined` while either date is unset or invalid. */
@@ -33,12 +29,7 @@ export function windowState(now: Date, window: ApplicationWindow | undefined): W
 /** What the landing page and nav show: the buttons go to the form, or to Discord. */
 export type DisplayStatus = 'upcoming' | 'open' | 'closed';
 
-/**
- * The status the pages display. While the dates are unscheduled ("TBD") the site links to the
- * form, so the pages work together during development and testing.
- *
- * Display only: whether a submission is accepted is always decided by `windowState` on the server.
- */
+/** What the pages display. Unscheduled dates link to the form. Only the server decides what is accepted. */
 export function displayStatus(state: WindowState): DisplayStatus {
 	if (state === 'before') return 'upcoming';
 	if (state === 'after') return 'closed';
@@ -58,17 +49,4 @@ const melbourneFormat = new Intl.DateTimeFormat('en-AU', {
 export function formatMelbourne(value: string): string {
 	const date = new Date(value);
 	return Number.isNaN(date.getTime()) ? 'TBD' : melbourneFormat.format(date);
-}
-
-const melbourneDayFormat = new Intl.DateTimeFormat('en-AU', {
-	timeZone: 'Australia/Melbourne',
-	weekday: 'short',
-	day: 'numeric',
-	month: 'short'
-});
-
-/** Formats a config date as a Melbourne day, e.g. "Mon 22 Feb". Unset dates stay "TBD". */
-export function formatMelbourneDay(value: string): string {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime()) ? 'TBD' : melbourneDayFormat.format(date).replace(',', '');
 }

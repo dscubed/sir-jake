@@ -86,7 +86,7 @@
 		cursor: pointer;
 	}
 
-	/* The checkbox is hidden but stays focusable; the label is the visible button. */
+	/* The checkbox is hidden but focusable, the label is the visible button */
 	input {
 		position: absolute;
 		inset: 0;

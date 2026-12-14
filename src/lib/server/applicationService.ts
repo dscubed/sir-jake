@@ -16,7 +16,7 @@ import {
 } from './ports.ts';
 import { isHoneypotFilled, TURNSTILE_FIELD } from './turnstile.ts';
 
-export type SubmitOutcome = 'ok' | SubmitFailureReason;
+type SubmitOutcome = 'ok' | SubmitFailureReason;
 
 /** One line per submission. Never contains names, emails, answers or file contents. */
 export interface SubmissionLog {
@@ -29,7 +29,7 @@ export interface SubmissionLog {
 	alreadyCreated?: true;
 }
 
-export interface ApplicationServiceOptions {
+interface ApplicationServiceOptions {
 	repo: ApplicantRepository;
 	captcha: CaptchaVerifier;
 	clock: Clock;
@@ -52,7 +52,7 @@ export class ApplicationService {
 	private readonly clock: Clock;
 	private readonly window: ApplicationWindow | undefined;
 	private readonly log: (entry: SubmissionLog) => void;
-	/** The last submission still running for each email, so two can't both pass the duplicate check. */
+	// shortcut: per-instance lock, two Vercel instances can still both pass the duplicate check. Dedupe by email in Notion if it happens
 	private readonly running = new Map<string, Promise<void>>();
 
 	constructor({ repo, captcha, clock, config, log = defaultLog }: ApplicationServiceOptions) {
@@ -63,10 +63,7 @@ export class ApplicationService {
 		this.log = log;
 	}
 
-	/**
-	 * Runs the checks from cheapest to most expensive, and writes to Notion only once every check
-	 * has passed. Always returns a result and never throws.
-	 */
+	/** Runs the cheapest checks first and writes to Notion only once all pass. Never throws. */
 	async submit(form: FormData, ip: string): Promise<SubmitResult> {
 		const started = performance.now();
 		const submitted = form.get(SUBMISSION_ID_FIELD);
@@ -115,8 +112,7 @@ export class ApplicationService {
 				step = 'findByEmail';
 				const existing = await this.repo.findByEmail(app.email);
 				if (existing) {
-					// The same submission ID means this applicant's earlier attempt already went through,
-					// even though they never saw it succeed. Report that success instead of a duplicate.
+					// Same submission ID: an earlier attempt already succeeded, so report success, not a duplicate
 					if (existing.submissionId === submissionId) {
 						alreadyCreated = true;
 						return { ok: true, pageId: existing.pageId, submittedAt: existing.submittedAt ?? now };
@@ -132,8 +128,7 @@ export class ApplicationService {
 			return finish(result);
 		} catch (error) {
 			if (!(error instanceof UpstreamError)) {
-				// A bug rather than a Notion failure. Log the error type only, never its message,
-				// since a message could contain applicant data.
+				// A bug, not a Notion failure. Log only the error type, since the message could hold applicant data
 				console.error(
 					JSON.stringify({ submissionId, unexpectedError: (error as Error)?.name ?? 'unknown' })
 				);

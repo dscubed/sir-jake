@@ -8,7 +8,7 @@
 		/** "Drafts save automatically" or "Draft saved at 3:41 pm". */
 		saveNote: string;
 		onclear: () => void;
-		/** The Turnstile widget and honeypot (step 3.7). */
+		/** The Turnstile widget and honeypot. */
 		captcha: Snippet;
 	}
 

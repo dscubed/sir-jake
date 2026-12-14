@@ -8,10 +8,7 @@ const STATUS = {
 	upstream: 502
 } as const;
 
-/**
- * The HTTP status and the data the form action sends back for each outcome. Nothing from the
- * application itself is echoed back: no page ID, and never the uploaded file.
- */
+/** Status and data for each outcome. Never echoes the page ID or the file. */
 export function toActionResponse(result: SubmitResult): { status: number; data: ApplyActionData } {
 	if (result.ok) {
 		return { status: 200, data: { ok: true, submittedAt: result.submittedAt.toISOString() } };
