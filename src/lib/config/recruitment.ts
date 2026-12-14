@@ -62,10 +62,9 @@ export const recruitment = {
 			},
 			'Describe an event you would love DSCubed to run. How would you make it happen?'
 		),
-		// Marketing is split into two teams: Graphics (posters and design) and Media (reels and short-form content).
 		role(
 			'graphics',
-			'Graphics',
+			'Marketing: Graphics',
 			'Design the posters, social media graphics and campaign artwork that shape the club’s public image.',
 			{
 				intro: SKILLS,
@@ -75,11 +74,12 @@ export const recruitment = {
 					'Experience with design tools such as Figma, Canva or Adobe.'
 				]
 			},
-			'Pick a recent DSCubed poster or post. What would you change to make it stand out, and why?'
+			'Pick a recent DSCubed poster or post. What would you change to make it stand out, and why?',
+			{ team: 'Marketing' }
 		),
 		role(
 			'media',
-			'Media',
+			'Marketing: Media',
 			'Run the club’s social media, create reels and short-form content, and write the club’s newsletter.',
 			{
 				intro: SKILLS,
@@ -89,7 +89,8 @@ export const recruitment = {
 					'Strong writing skills, particularly for newsletters and social media content.'
 				]
 			},
-			'Pitch a 30-second reel for a DSCubed event. What would you film, and how would you hook viewers in the first few seconds?'
+			'Pitch a 30-second reel for a DSCubed event. What would you film, and how would you hook viewers in the first few seconds?',
+			{ team: 'Marketing' }
 		),
 		role(
 			'hr',
@@ -136,7 +137,7 @@ export const recruitment = {
 		role(
 			'products_it',
 			'Products: IT',
-			"Build and maintain DSCubed's internal tools, from Discord meeting bots to this website.",
+			"Build and maintain DSCubed's internal tools, from Discord meeting bots to {link}.",
 			{
 				intro: WHO,
 				points: [
@@ -146,12 +147,12 @@ export const recruitment = {
 				]
 			},
 			'Tell us about something you have built. What would you do differently next time?',
-			{ team: 'Products' }
+			{ team: 'Products', link: { label: 'our website', href: 'https://dscubed.org.au/' } }
 		),
 		role(
 			'products_connect3',
 			'Products: Connect3',
-			"Build Connect3, DSCubed's own product.",
+			"Build Connect3, DSCubed's own product. For more info, see the {link}.",
 			{
 				intro: WHO,
 				points: [

@@ -14,6 +14,9 @@ export function configProblems(config: RecruitmentConfig): string[] {
 		if (r.team && !r.name.startsWith(`${r.team}: `)) {
 			problems.push(`Role ${r.id} must be named "${r.team}: …"`);
 		}
+		if (Boolean(r.link) !== r.description.includes('{link}')) {
+			problems.push(`Role ${r.id} needs both a link and {link} in its description, or neither`);
+		}
 	}
 
 	return problems;

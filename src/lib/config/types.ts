@@ -20,9 +20,9 @@ export interface Role {
 	};
 	/** Exactly one question per role, asked whichever rank the role is given. */
 	question: Question;
-	/** Groups subteams into one landing card. The name must start with "<team>: ". */
+	/** Parent team of a subteam. The name must start with "<team>: ", and the card shows the rest. */
 	team?: string;
-	/** Shown under the description on the landing page. */
+	/** Replaces `{link}` in the description. */
 	link?: { label: string; href: string };
 }
 

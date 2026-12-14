@@ -1,12 +1,11 @@
 <script lang="ts">
 	import { recruitment } from '#lib/config/recruitment.ts';
-	import { countInWords, landing, teamsOf } from '#lib/config/landing.ts';
+	import { countInWords, landing } from '#lib/config/landing.ts';
 	import { reveal } from './landing/reveal.ts';
 	import RoleCard from './RoleCard.svelte';
 
 	const { teams } = landing;
-	const groups = teamsOf(recruitment.roles);
-	const title = teams.title.replace('{count}', countInWords(groups.length));
+	const title = teams.title.replace('{count}', countInWords(recruitment.roles.length));
 </script>
 
 <section id="teams" aria-labelledby="teams-title">
@@ -15,8 +14,8 @@
 			<h2 id="teams-title" class="section-title">{title}</h2>
 		</div>
 		<div class="list">
-			{#each groups as team (team.name)}
-				<RoleCard {...team} />
+			{#each recruitment.roles as role (role.id)}
+				<RoleCard {role} />
 			{/each}
 		</div>
 	</div>

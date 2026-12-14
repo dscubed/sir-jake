@@ -3,37 +3,31 @@
 	import type { Role } from '#lib/config/types.ts';
 	import { reveal } from './landing/reveal.ts';
 
-	let { name, roles }: { name: string; roles: Role[] } = $props();
+	let { role }: { role: Role } = $props();
+
+	const [before, after] = $derived(role.description.split('{link}'));
 </script>
 
 <article class="role" use:reveal>
-	<h3>{name}</h3>
-	<div class="subteams">
-		{#each roles as role (role.id)}
-			<div class="body">
-				{#if role.team}<h4>{subteamName(role)}</h4>{/if}
-				<p class="description">{role.description}</p>
-				{#if role.link}
-					<p>
-						For more info, see the
-						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
-						<a href={role.link.href} target="_blank" rel="noopener noreferrer">{role.link.label}</a
-						>.
-					</p>
-				{/if}
-				<details>
-					<summary>What we’re looking for</summary>
-					<div class="details">
-						<p class="intro">{role.lookingFor.intro}</p>
-						<ul>
-							{#each role.lookingFor.points as point (point)}
-								<li>{point}</li>
-							{/each}
-						</ul>
-					</div>
-				</details>
+	<h3>{subteamName(role)}</h3>
+	<div class="body">
+		<p class="description">
+			{before}{#if role.link && after !== undefined}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- external link -->
+				<a href={role.link.href} target="_blank" rel="noopener noreferrer">{role.link.label}</a
+				>{after}{/if}
+		</p>
+		<details>
+			<summary>What we’re looking for</summary>
+			<div class="details">
+				<p class="intro">{role.lookingFor.intro}</p>
+				<ul>
+					{#each role.lookingFor.points as point (point)}
+						<li>{point}</li>
+					{/each}
+				</ul>
 			</div>
-		{/each}
+		</details>
 	</div>
 </article>
 
@@ -59,22 +53,6 @@
 		display: flex;
 		flex-direction: column;
 		gap: 10px;
-	}
-
-	.subteams {
-		display: flex;
-		flex-direction: column;
-		gap: 32px;
-	}
-
-	h4 {
-		margin: 0;
-		font-family: var(--font-display);
-		line-height: 1.2;
-		font-size: var(--text-xl);
-		font-weight: 500;
-		letter-spacing: -0.02em;
-		color: #ffffff;
 	}
 
 	a {

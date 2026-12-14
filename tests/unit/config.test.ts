@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { subteamName, teamsOf } from '../../src/lib/config/landing';
+import { subteamName } from '../../src/lib/config/landing';
 import { recruitment } from '../../src/lib/config/recruitment';
 import { configProblems } from '../../src/lib/config/validate';
 import { applicationWindow } from '../../src/lib/domain/window';
@@ -54,6 +54,13 @@ describe('configProblems', () => {
 		expect(configProblems(withRoles([role('a', 'A'), role('b', 'B')]))).toEqual([]);
 	});
 
+	it('rejects a link without a {link} placeholder', () => {
+		const linked = { ...role('a', 'A'), link: { label: 'site', href: 'https://example.com' } };
+		expect(configProblems(withRoles([linked, role('b', 'B')]))).toEqual([
+			'Role a needs both a link and {link} in its description, or neither'
+		]);
+	});
+
 	it('rejects a subteam not named after its team', () => {
 		const it = { ...role('it', 'IT'), team: 'Products' };
 		expect(configProblems(withRoles([it, role('b', 'B')]))).toEqual([
@@ -62,16 +69,9 @@ describe('configProblems', () => {
 	});
 });
 
-describe('teamsOf', () => {
-	it('groups subteams into one card and keeps config order', () => {
-		const it = { ...role('it', 'Products: IT'), team: 'Products' };
-		const c3 = { ...role('c3', 'Products: Connect3'), team: 'Products' };
-		const teams = teamsOf([role('a', 'A'), it, role('b', 'B'), c3]);
-		expect(teams.map((t) => [t.name, t.roles.map((r) => r.id)])).toEqual([
-			['A', ['a']],
-			['Products', ['it', 'c3']],
-			['B', ['b']]
-		]);
-		expect(subteamName(c3)).toBe('Connect3');
+describe('subteamName', () => {
+	it('drops the team prefix for subteams only', () => {
+		expect(subteamName({ ...role('c3', 'Products: Connect3'), team: 'Products' })).toBe('Connect3');
+		expect(subteamName(role('a', 'Events'))).toBe('Events');
 	});
 });
