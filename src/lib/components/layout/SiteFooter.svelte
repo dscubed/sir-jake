@@ -5,15 +5,18 @@
 	interface Props {
 		/** `dark` on the landing page, `navy` under the white application page. */
 		variant?: 'dark' | 'navy';
+		/** Built with resolve() in +layout.svelte. */
+		privacyHref: string;
 	}
 
-	let { variant = 'dark' }: Props = $props();
+	let { variant = 'dark', privacyHref }: Props = $props();
 </script>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- the only link is the external Discord invite. -->
+<!-- eslint-disable svelte/no-navigation-without-resolve -- privacyHref is resolved by the layout, Discord is external -->
 <footer class="site-footer {variant}">
 	<div class="bar">
 		<p class="copyright">© 2027 {site.name} · Data Science Student Society</p>
+		<a class="link" href={privacyHref}>Privacy</a>
 		<a class="discord" href={site.discordUrl} target="_blank" rel="noopener noreferrer">
 			<img src={discordIcon} alt="" width="17" height="13" />
 			Join our Discord
@@ -25,7 +28,6 @@
 <style>
 	.site-footer {
 		--footer-text: var(--muted-on-dark);
-		background: var(--bg-dark);
 		border-top: 1px solid var(--divider-on-dark-faint);
 	}
 
@@ -42,13 +44,26 @@
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		gap: 20px;
+		gap: 8px 24px;
 	}
 
 	.copyright {
+		margin-right: auto;
 		font-size: var(--text-xs);
 		color: var(--footer-text);
+	}
+
+	.link {
+		display: flex;
+		align-items: center;
+		min-height: 44px;
+		font-size: var(--text-xs);
+		color: var(--footer-text);
+		transition: color var(--duration-fast) var(--ease-out);
+	}
+
+	.link:hover {
+		color: #ffffff;
 	}
 
 	.discord {
