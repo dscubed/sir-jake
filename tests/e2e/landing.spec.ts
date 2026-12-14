@@ -32,6 +32,8 @@ test('shows one card per team in the config', async ({ page }) => {
 });
 
 test('has no serious accessibility issues', async ({ page }) => {
+	// Reduced motion skips the scroll reveal, so every section is checked fully visible
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.clock.setFixedTime(new Date(DURING));
 	await page.goto('/');
 	expect(await seriousA11yViolations(page)).toEqual([]);

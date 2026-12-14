@@ -1,6 +1,7 @@
 // Fades an element up on first scroll into view. Runs after hydration, so the page works without JS
 export function reveal(node: HTMLElement) {
 	if (node.getBoundingClientRect().top < innerHeight) return;
+	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
 	node.classList.add('reveal');
 	const observer = new IntersectionObserver(
