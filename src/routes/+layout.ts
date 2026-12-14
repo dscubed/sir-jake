@@ -1,6 +1,10 @@
+import { dev } from '$app/env';
+import { injectAnalytics } from '@vercel/analytics/sveltekit';
 import { recruitment } from '#lib/config/recruitment.ts';
 import { applicationWindow, displayStatus, windowState } from '#lib/domain/window.ts';
 import type { LayoutLoad } from './$types';
+
+injectAnalytics({ mode: dev ? 'development' : 'production' });
 
 const applyWindow = applicationWindow(recruitment);
 
